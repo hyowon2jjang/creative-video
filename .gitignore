@@ -1,0 +1,7 @@
+# third-party source material (not ours to redistribute) -- see README "Credits"
+assets/sunrise_timelapse.mp4
+assets/download.jpeg
+
+__pycache__/
+*.pyc
+*.log
