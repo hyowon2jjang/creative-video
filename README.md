@@ -6,6 +6,7 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 
 | # | Piece | Technique | Video |
 |---|---|---|---|
+| 00 | **Intro** | 742 balls pour into a circle and become the profile picture (a W), with sound generated from the simulation: every collision becomes a click, over a synthesized pad that resolves when the picture completes | [`00_intro/intro_reel.mp4`](00_intro/intro_reel.mp4) |
 | 01 | **Triangles** | Primitive art: 4,266 semi-transparent triangles are hill-climbed one by one until the image is 99% similar to the photo, then removed in random order | [`01_triangles/triangles_reel.mp4`](01_triangles/triangles_reel.mp4) |
 | 02 | **Coke can** | Gray-Scott reaction-diffusion where the pattern *is* the image: photo brightness picks the feed/kill rates (holes → maze → dots → blank), then the kill rate rises and the can dissolves | [`02_coke_can/can_reel.mp4`](02_coke_can/can_reel.mp4) |
 | 03 | **sunrise.txt** | ASCII art of a sunrise time-lapse: decode-in, grid resolution climbing 12 → 96 columns as the sun rises, then a glitch scramble-out | [`03_ascii/ascii_reel.mp4`](03_ascii/ascii_reel.mp4) |
@@ -14,6 +15,7 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 
 `_archive_reaction_diffusion/` is an earlier, abandoned Gray-Scott attempt kept for reference.
 `03_ascii/drafts/` holds the experiments that led to the final ASCII piece.
+`profile/` makes the account's profile picture (a W made of balls) as a still image.
 
 ## Running
 

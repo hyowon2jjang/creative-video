@@ -3,7 +3,10 @@ assets/sunrise_timelapse.mp4
 assets/download.jpeg
 
 # low-res preview renders (the final video is committed)
-05_balls/preview.mp4
+preview.mp4
+preview_silent.mp4
+preview.wav
+00_intro/preview_sheet.png
 
 __pycache__/
 *.pyc
