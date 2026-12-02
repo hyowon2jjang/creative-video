@@ -12,6 +12,7 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 | 03 | **sunrise.txt** | ASCII art of a sunrise time-lapse: decode-in, grid resolution climbing 12 → 96 columns as the sun rises, then a glitch scramble-out | [`03_ascii/ascii_reel.mp4`](03_ascii/ascii_reel.mp4) |
 | 04 | **Rain on glass** | Fully procedural, no photo: droplet simulation (merging, stick-slip sliding, trails wiping the fog) rendered as tiny lenses refracting a night-street bokeh, as a seamless 25 s loop | [`04_rain/rain_reel.mp4`](04_rain/rain_reel.mp4) |
 | 05 | **Balls → Old Town** | 15,500 balls pour from swaying nozzles (numba position-based dynamics). The motion is simulated first, then each ball is colored by where it comes to rest in a photo of Old Montreal, so the picture assembles itself as the pile grows; then the floor opens and it drains | [`05_balls/balls_reel.mp4`](05_balls/balls_reel.mp4) |
+| 07 | **Moon mosaic** | The Apollo 11 photo rebuilt from 9 NASA moon-phase photos, unedited. An adaptive quadtree starts with 16 big moons and keeps splitting the worst-matching square into four until there are 9,001; every split rings a generated "ting" (pitch from tile size and brightness). Ends by zooming back into four-by-four moons, so it loops | [`07_moon_mosaic/moon_mosaic_reel.mp4`](07_moon_mosaic/moon_mosaic_reel.mp4) |
 
 `_archive_reaction_diffusion/` is an earlier, abandoned Gray-Scott attempt kept for reference.
 `03_ascii/drafts/` holds the experiments that led to the final ASCII piece.
@@ -26,7 +27,8 @@ python 04_rain/rain.py --test     # most scripts have a quick preview / test fla
 
 - Scripts pipe raw frames into the ffmpeg binary bundled with `imageio-ffmpeg`.
 - The ASCII and text overlays use Windows fonts (`C:/Windows/Fonts/consola*.ttf`). Change the path on other systems.
-- Photos in `assets/` are my own.
+- Photos in `assets/` are my own, except `assets/moon/`: the moon-phase photos and the Apollo 11
+  photo (AS11-40-5875) are NASA images in the public domain.
 
 ## Credits
 
