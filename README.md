@@ -13,6 +13,8 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 | 04 | **Rain on glass** | Fully procedural, no photo: droplet simulation (merging, stick-slip sliding, trails wiping the fog) rendered as tiny lenses refracting a night-street bokeh, as a seamless 25 s loop | [`04_rain/rain_reel.mp4`](04_rain/rain_reel.mp4) |
 | 05 | **Balls → Old Town** | 15,500 balls pour from swaying nozzles (numba position-based dynamics). The motion is simulated first, then each ball is colored by where it comes to rest in a photo of Old Montreal, so the picture assembles itself as the pile grows; then the floor opens and it drains | [`05_balls/balls_reel.mp4`](05_balls/balls_reel.mp4) |
 | 07 | **Moon mosaic** | The Apollo 11 photo rebuilt from 9 NASA moon-phase photos, unedited. An adaptive quadtree starts with 16 big moons and keeps splitting the worst-matching square into four until there are 9,001; every split rings a generated "ting" (pitch from tile size and brightness). Ends by zooming back into four-by-four moons, so it loops | [`07_moon_mosaic/moon_mosaic_reel.mp4`](07_moon_mosaic/moon_mosaic_reel.mp4) |
+| 08 | **Mirrors** | A space telescope with 18 hexagonal mirrors starts out seeing 18 blurry copies of a nebula. The copies are aligned one by one, then brought into focus. They are combined as a power mean, so every bright star shows up 18 times until they stack into the exact photo. Clicks, servo whirs and tings are generated per mirror | [`08_mirrors/mirrors_reel.mp4`](08_mirrors/mirrors_reel.mp4) |
+| 09 | **Venus flower** | A line between Earth and Venus every 4 days for 8 years (real Kepler orbits, Dec 2026 to Dec 2034): 731 lines draw a five-petal flower, because 8 Earth years are almost exactly 13 Venus years. Opens on a close-up of Earth, pulls back to the inner solar system, and dives back into Earth to loop. Every line plays a marimba note, higher when the planets are closer | [`09_venus_flower/venus_reel.mp4`](09_venus_flower/venus_reel.mp4) |
 
 `_archive_reaction_diffusion/` is an earlier, abandoned Gray-Scott attempt kept for reference.
 `03_ascii/drafts/` holds the experiments that led to the final ASCII piece.
@@ -28,7 +30,9 @@ python 04_rain/rain.py --test     # most scripts have a quick preview / test fla
 - Scripts pipe raw frames into the ffmpeg binary bundled with `imageio-ffmpeg`.
 - The ASCII and text overlays use Windows fonts (`C:/Windows/Fonts/consola*.ttf`). Change the path on other systems.
 - Photos in `assets/` are my own, except `assets/moon/`: the moon-phase photos and the Apollo 11
-  photo (AS11-40-5875) are NASA images in the public domain.
+  photo (AS11-40-5875) are NASA images in the public domain. `assets/cat_head_nebula.jpg` (used in
+  **08**) is a NASA / ESA Hubble image. `assets/Sun.jpg` (SDO), `assets/Earth.jpg` (Blue Marble) and
+  `assets/Venus.jpg` (Magellan radar map), used in **09**, are NASA images.
 
 ## Credits
 

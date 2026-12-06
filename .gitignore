@@ -8,6 +8,8 @@ preview_silent.mp4
 preview.wav
 00_intro/preview_sheet.png
 07_moon_mosaic/preview_*.png
+08_mirrors/preview_*.png
+09_venus_flower/preview_*.png
 
 __pycache__/
 *.pyc
