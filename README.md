@@ -15,6 +15,8 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 | 07 | **Moon mosaic** | The Apollo 11 photo rebuilt from 9 NASA moon-phase photos, unedited. An adaptive quadtree starts with 16 big moons and keeps splitting the worst-matching square into four until there are 9,001; every split rings a generated "ting" (pitch from tile size and brightness). Ends by zooming back into four-by-four moons, so it loops | [`07_moon_mosaic/moon_mosaic_reel.mp4`](07_moon_mosaic/moon_mosaic_reel.mp4) |
 | 08 | **Mirrors** | A space telescope with 18 hexagonal mirrors starts out seeing 18 blurry copies of a nebula. The copies are aligned one by one, then brought into focus. They are combined as a power mean, so every bright star shows up 18 times until they stack into the exact photo. Clicks, servo whirs and tings are generated per mirror | [`08_mirrors/mirrors_reel.mp4`](08_mirrors/mirrors_reel.mp4) |
 | 09 | **Venus flower** | A line between Earth and Venus every 4 days for 8 years (real Kepler orbits, Dec 2026 to Dec 2034): 731 lines draw a five-petal flower, because 8 Earth years are almost exactly 13 Venus years. Opens on a close-up of Earth, pulls back to the inner solar system, and dives back into Earth to loop. Every line plays a marimba note, higher when the planets are closer | [`09_venus_flower/venus_reel.mp4`](09_venus_flower/venus_reel.mp4) |
+| 10 | **Jupiter + Saturn** | Planet pairs, part 2: a line between Jupiter and Saturn every month for 59 years (real Kepler orbits). Jupiter laps Saturn every 19.9 years, about a third of the way round, so the great conjunctions of 2040, 2060 and 2080 mark out a triangle. Each line plays a marimba note and a bell rings at each meeting | [`10_jupiter_saturn/jupiter_saturn_reel.mp4`](10_jupiter_saturn/jupiter_saturn_reel.mp4) |
+| 11 | **Geminids** | Where shooting stars come from. Asteroid 3200 Phaethon (JPL orbit, shown in 3-D) sheds dust at each pass of the Sun, and the dust spreads into a stream that Earth flies through every December. The camera dives into Earth on 14 Dec 2026 and the meteor shower pours out of Gemini. Time is sped up and the dust spread exaggerated. Every meteor rings a "ting" | [`11_geminids/geminids_reel.mp4`](11_geminids/geminids_reel.mp4) |
 
 `_archive_reaction_diffusion/` is an earlier, abandoned Gray-Scott attempt kept for reference.
 `03_ascii/drafts/` holds the experiments that led to the final ASCII piece.
@@ -33,6 +35,8 @@ python 04_rain/rain.py --test     # most scripts have a quick preview / test fla
   photo (AS11-40-5875) are NASA images in the public domain. `assets/cat_head_nebula.jpg` (used in
   **08**) is a NASA / ESA Hubble image. `assets/Sun.jpg` (SDO), `assets/Earth.jpg` (Blue Marble) and
   `assets/Venus.jpg` (Magellan radar map), used in **09**, are NASA images.
+  `assets/Jupiter.jpg` (NASA / ESA Hubble, 2017) and `assets/Saturn.jpg` (NASA Cassini, PIA06193),
+  used in **10**, are NASA images.
 
 ## Credits
 

@@ -10,6 +10,10 @@ preview.wav
 07_moon_mosaic/preview_*.png
 08_mirrors/preview_*.png
 09_venus_flower/preview_*.png
+10_jupiter_saturn/preview_*.png
+11_geminids/preview_*.png
+11_geminids/f*.png
+11_geminids/loopcheck.png
 
 __pycache__/
 *.pyc
