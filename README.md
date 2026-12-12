@@ -18,6 +18,7 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 | 10 | **Jupiter + Saturn** | Planet pairs, part 2: a line between Jupiter and Saturn every month for 59 years (real Kepler orbits). Jupiter laps Saturn every 19.9 years, about a third of the way round, so the great conjunctions of 2040, 2060 and 2080 mark out a triangle. Each line plays a marimba note and a bell rings at each meeting | [`10_jupiter_saturn/jupiter_saturn_reel.mp4`](10_jupiter_saturn/jupiter_saturn_reel.mp4) |
 | 11 | **Geminids** | Where shooting stars come from. Asteroid 3200 Phaethon (JPL orbit, shown in 3-D) sheds dust at each pass of the Sun, and the dust spreads into a stream that Earth flies through every December. The camera dives into Earth on 14 Dec 2026 and the meteor shower pours out of Gemini. Time is sped up and the dust spread exaggerated. Every meteor rings a "ting" | [`11_geminids/geminids_reel.mp4`](11_geminids/geminids_reel.mp4) |
 | 12 | **Earths in the Sun** | How many Earths fit inside the Sun? Earths pour into a see-through Sun, to scale (109 Earths wide), until it is full. Stacked as tightly as balls go (face-centred cubic), exactly 932,433 fit, against 1.3 million by volume. All of them are rendered in 3-D, drawing only the visible ones each frame. The Sun is procedural (noise plasma + Worley granulation, limb darkening, corona), not a photo | [`12_earths_in_sun/earths_in_sun_reel.mp4`](12_earths_in_sun/earths_in_sun_reel.mp4) |
+| 13 | **Planets between Earth and the Moon** | Do all seven planets fit between Earth and the Moon? They slide into line to scale (mean diameters), but Neptune jams: surface to surface, the gap at the Moon's average distance is 3,700 km too short. The Moon drifts out to its farthest point and they fit with 17,400 km to spare, which is true about half of every month. Planets fly back out as the camera dives into Earth to loop | [`13_planets_fit/planets_fit_reel.mp4`](13_planets_fit/planets_fit_reel.mp4) |
 
 `_archive_reaction_diffusion/` is an earlier, abandoned Gray-Scott attempt kept for reference.
 `03_ascii/drafts/` holds the experiments that led to the final ASCII piece.
@@ -37,7 +38,9 @@ python 04_rain/rain.py --test     # most scripts have a quick preview / test fla
   **08**) is a NASA / ESA Hubble image. `assets/Sun.jpg` (SDO), `assets/Earth.jpg` (Blue Marble) and
   `assets/Venus.jpg` (Magellan radar map), used in **09**, are NASA images.
   `assets/Jupiter.jpg` (NASA / ESA Hubble, 2017) and `assets/Saturn.jpg` (NASA Cassini, PIA06193),
-  used in **10**, are NASA images.
+  used in **10**, are NASA images. `assets/Mercury.jpg` (MESSENGER, PIA15162), `assets/Mars.jpg`
+  (Viking, PIA00407), `assets/Uranus.jpg` (Voyager 2, PIA18182) and `assets/Neptune.jpg`
+  (Voyager 2, PIA01492), used in **13**, are NASA images.
 
 ## Credits
 

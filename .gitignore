@@ -15,6 +15,7 @@ preview.wav
 11_geminids/f*.png
 11_geminids/loopcheck.png
 12_earths_in_sun/preview_*.png
+13_planets_fit/preview_*.png
 
 __pycache__/
 *.pyc
