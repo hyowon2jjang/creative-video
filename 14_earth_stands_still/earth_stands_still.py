@@ -1,0 +1,317 @@
+"""
+14 · What if Earth stood still?
+
+Pin Earth to the centre and draw where the planets go as seen from it (planet minus Earth, real
+Kepler orbits, true scale for the paths). Every time Earth and a planet pass each other the path
+makes a loop: Venus 5 in 8 years, Jupiter 11 in 12 years, Saturn 28 in 29 years.
+
+One continuous shot on one clock: Jupiter and Saturn are drawing from the start, outside the
+frame, and the camera pulls back to find them. Mars is left out on purpose (saved for its own
+reel in January, around the February 2027 opposition).
+
+    python earth_stands_still.py --stills    # a few frames only
+    python earth_stands_still.py --preview   # contact sheet + half-res video (with sound)
+    python earth_stands_still.py             # full render
+"""
+import datetime as dt
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy.interpolate import PchipInterpolator
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT / "09_venus_flower"))
+sys.path.insert(0, str(ROOT / "10_jupiter_saturn"))
+import venus as V  # noqa: E402  orbits, sprites, text, synth
+from jupiter_saturn import JUP, SAT, Ringed  # noqa: E402
+from moon_mosaic import SR, note, synth_pad, write_wav  # noqa: E402
+
+PREVIEW = "--preview" in sys.argv
+FFMPEG = V.FFMPEG
+W, H, FPS = 1080, 1920, 30
+SM = V.smoothstep
+C = np.array([540.0, 1010.0])             # Earth, always
+YEAR = 365.256
+START = dt.date(2026, 8, 1)               # paths start here, so Venus's Oct 2026 loop is there at frame 0
+D0 = (START - dt.date(2000, 1, 1)).days - 0.5
+
+# ----------------------------------------------------------------------------- timeline (s)
+T_VEN = 7.8                               # Venus gets 5 s after the hook, so the eye can follow
+T_JUP, T_SAT = T_VEN + 1.8, T_VEN + 3.9         # each path is complete
+T_DIVE, T_END = T_VEN + 5.5, T_VEN + 6.6
+Y_VEN, Y_JUP = 8.0, 12.0
+# px per AU: (time, scale); eased in log space between the stops
+ZOOM = [(0.0, 560.0), (2.2, 255.0), (T_VEN - 0.1, 255.0), (T_VEN + 0.9, 73.0), (T_JUP, 73.0),
+        (T_JUP + 1.0, 43.5), (T_DIVE, 43.5), (T_END, 560.0)]
+
+def seen_from_earth(el, years):
+    d = D0 + np.asarray(years, np.float64) * YEAR
+    return V.kepler_xy(el, d) - V.kepler_xy(V.EARTH, d)
+
+
+def closing_year(el, lo, hi):
+    """When the path, one lap round the sky, first runs into its own beginning."""
+    head = seen_from_earth(el, np.linspace(0, 0.6, 400))
+    ys = np.linspace(lo, hi, 3000)
+    d = np.linalg.norm(seen_from_earth(el, ys)[:, None] - head[None], axis=2).min(1)
+    return float(ys[np.nonzero(d < 0.02)[0][0]])
+
+
+Y_SAT = closing_year(SAT, 28.2, 30.0)
+CLOCK = PchipInterpolator([0.0, 1.2, T_VEN, T_JUP, T_SAT], [0.40, 1.15, Y_VEN, Y_JUP, Y_SAT])
+PLANETS = {   # elements, years drawn, line colour, line width
+    "venus": (V.VENUS, Y_VEN, (1.00, 0.78, 0.36), 3),
+    "jupiter": (JUP, Y_JUP, (1.00, 0.45, 0.30), 3),
+    "saturn": (SAT, Y_SAT, (0.80, 0.86, 1.00), 2),
+}
+
+
+def year_at(t):
+    return float(CLOCK(np.clip(t, 0, T_SAT)))
+
+
+def scale_at(t):
+    for (t0, s0), (t1, s1) in zip(ZOOM[:-1], ZOOM[1:]):
+        if t <= t1:
+            return s0 * (s1 / s0) ** V.ease_io((t - t0) / (t1 - t0))
+    return ZOOM[-1][1]
+
+
+def main():
+    t0w = time.time()
+    paths, loops = {}, {}
+    for name, (el, yrs, _, _) in PLANETS.items():
+        ys = np.linspace(0, yrs, int(yrs * 150) + 1)
+        p = seen_from_earth(el, ys)
+        paths[name] = (ys, p)
+        r = np.hypot(*p.T)
+        k = np.nonzero((r[1:-1] < r[:-2]) & (r[1:-1] <= r[2:]))[0] + 1        # closest = middle of a loop
+        loops[name] = ys[k]
+        print(f"{name}: {len(k)} loops in {yrs:.2f} years, {r.min():.2f}-{r.max():.2f} AU")
+
+    earth = V.Body("Earth.jpg", 1.0, 0.06, base_r=360)
+    sun = V.Body("Sun.jpg", 1.5, 0.25, base_r=200)
+    venus = V.Body("Venus.jpg", 1.0, 0.06, base_r=320)
+    jup = V.Body("Jupiter.jpg", 1.0, 0.06, base_r=360)
+    sat = Ringed("Saturn.jpg")
+
+    srng = np.random.default_rng(8)
+    space = np.zeros((H, W), np.float32)
+    for x_, y_, v_ in zip(srng.uniform(0, W, 900), srng.uniform(0, H, 900), srng.pareto(2.5, 900) * 0.05 + 0.03):
+        space[int(y_), int(x_)] += min(v_, 0.5)
+    space = (space + cv2.GaussianBlur(space, (0, 0), 1.2))[..., None] * np.float32([0.85, 0.9, 1.0])
+
+    def scr(p, s):
+        p = np.asarray(p)
+        return np.stack([C[0] + p[..., 0] * s, C[1] - p[..., 1] * s], -1)
+
+    def stroke(pts, width):
+        m = np.zeros((H, W), np.uint8)
+        if len(pts) > 1:
+            q = np.clip(pts, -20000, 20000)
+            cv2.polylines(m, [np.round(q * 16).astype(np.int32)], False, 255, width, cv2.LINE_AA, shift=4)
+        return m.astype(np.float32) / 255
+
+    def glow(m, sig):
+        small = cv2.resize(m, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+        return cv2.resize(cv2.GaussianBlur(small, (0, 0), sig / 4), (W, H), interpolation=cv2.INTER_LINEAR)
+
+    def paste(lay, la, rgb, al, pos, w):
+        s = rgb.shape[0]
+        x0, y0 = int(round(pos[0])) - s // 2, int(round(pos[1])) - s // 2
+        xa, ya, xb, yb = max(x0, 0), max(y0, 0), min(x0 + s, W), min(y0 + s, H)
+        if xa >= xb or ya >= yb:
+            return
+        sl = (slice(ya - y0, yb - y0), slice(xa - x0, xb - x0))
+        a = al[sl][..., None] * w
+        lay[ya:yb, xa:xb] += rgb[sl] * a
+        la[ya:yb, xa:xb] += a
+
+    def sprite(out, rgb, al, pos_fn, t, alpha=1.0, n=8):
+        """Premultiplied motion blur over half a frame."""
+        if alpha <= 0.01:
+            return out
+        lay, la = np.zeros((H, W, 3), np.float32), np.zeros((H, W, 1), np.float32)
+        for k in range(n):
+            paste(lay, la, rgb, al, pos_fn(t - k / n / FPS * 0.5), alpha / n)
+        return out * (1 - la) + lay
+
+    # text
+    TL = V.text_layer
+    grey = (0.82, 0.82, 0.82)
+    hook = TL([("What if Earth stood still?", 66, (1, 1, 1))])
+    t_v = TL([("Venus would draw this", 58, PLANETS["venus"][2]), ("in 8 years", 42, grey)])
+    t_j = TL([("Jupiter, in 12 years", 58, PLANETS["jupiter"][2])])
+    t_s = TL([("Saturn, in 29 years", 58, PLANETS["saturn"][2])])
+    rev = TL([("the planets, seen from Earth", 58, (1, 1, 1)),
+              ("loops that puzzled astronomers", 40, grey), ("for centuries", 40, grey)])
+    credit = TL([("real orbits, paths to scale, planets not  ·  photos: NASA / ESA", 26, (0.55, 0.55, 0.55))], 60)
+    font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 46)
+    cache = {}
+
+    def label(txt):
+        if txt not in cache:
+            im = Image.new("L", (240, 70), 0)
+            dr = ImageDraw.Draw(im)
+            bb = dr.textbbox((0, 0), txt, font=font)
+            dr.text(((240 - bb[2] + bb[0]) / 2 - bb[0], (70 - bb[3] + bb[1]) / 2 - bb[1]), txt, font=font, fill=255)
+            cache[txt] = np.asarray(im).astype(np.float32)[..., None] / 255
+        return cache[txt]
+
+    def band(t, a, b, d=0.25):
+        return float(SM((t - a) / d)) * (1 - float(SM((t - b + d) / d)))
+
+    # keep the lines out from under the text
+    clear_top = (0.12 + 0.88 * SM((np.arange(H) - 290) / 130))[:, None, None].astype(np.float32)
+
+    sun_circle = -V.kepler_xy(V.EARTH, D0 + np.linspace(0, YEAR, 721))
+
+    def scene(t):
+        s, y = scale_at(t), year_at(t)
+        out = space.copy()
+        fade = 1 - float(SM((t - T_DIVE - 0.2) / 0.6))            # lines go as we dive back in
+        # the Sun goes round too: a faint circle
+        m = stroke(scr(sun_circle, s), 1)
+        out += m[..., None] * np.float32([1.0, 0.75, 0.3]) * 0.35
+        for name, (el, yrs, col, width) in PLANETS.items():
+            ys, p = paths[name]
+            yy = min(y, yrs)
+            n = int(np.searchsorted(ys, yy))
+            pts = scr(np.concatenate([p[:n], seen_from_earth(el, [yy])]), s)
+            if np.all(np.abs(pts - C).max(1) > 1400) or fade <= 0.01:
+                continue
+            col = np.float32(col)
+            k = 1.0 if name != "venus" else float(np.clip((s - 43.5) / (255 - 43.5), 0, 1))
+            m = stroke(pts, width if k > 0.35 else 1)               # a small flower needs thinner lines
+            # the newest stretch is hotter, so the eye can follow the pen
+            drawing = 1 - float(SM((y - yrs + 0.05) / 0.05)) if yrs < Y_SAT else 1 - float(SM((t - T_SAT) / 0.4))
+            n_tail = int(150 * (0.35 if name == "venus" else 0.9))
+            tail = sum(stroke(pts[-max(int(n_tail * q), 2):], width + w_) * 0.25
+                       for q, w_ in ((1.0, 0), (0.75, 1), (0.5, 1), (0.25, 2))) * drawing
+            line = m * 0.78 + glow(m, 10) * (0.12 + 0.78 * k)
+            hot = tail * 0.8 + glow(tail, 14) * 1.3
+            out += (line[..., None] * col + hot[..., None] * (0.5 * col + 0.5)) * fade * clear_top
+        # Sun and Venus leave once Venus's path is done (they would only blur)
+        a_in = (1 - float(SM((t - T_VEN) / 0.35)))
+        f = (s / 255) ** 0.5
+        if a_in > 0.01:
+            rs = 40 * f
+            rgb, disc, d = sun.at(rs)
+            halo = rgb.max(2) * (1 - SM((d - rs) / (rs * 0.48)))
+            al = np.clip(np.maximum(disc, halo), 0, 1)
+            out = sprite(out, rgb, al, lambda q: scr(-V.kepler_xy(V.EARTH, D0 + year_at(q) * YEAR), scale_at(q)), t,
+                         a_in * (1 - 0.65 * float(SM((t - 1.6) / 1.0))))      # dimmed: follow Venus, not the Sun
+            rgb, disc, _ = venus.at(27 * f)
+            out = sprite(out, rgb, disc,
+                         lambda q: scr(seen_from_earth(V.VENUS, min(year_at(q), Y_VEN)), scale_at(q)), t, a_in)
+        if t > T_VEN - 0.3:
+            rgb, disc, _ = jup.at(34)
+            out = sprite(out, rgb, disc,
+                         lambda q: scr(seen_from_earth(JUP, min(year_at(q), Y_JUP)), scale_at(q)), t, fade)
+            rgb, al = sat.at(62)
+            out = sprite(out, rgb, al, lambda q: scr(seen_from_earth(SAT, year_at(q)), scale_at(q)), t, fade)
+        # Earth, pinned
+        rgb, disc, _ = earth.at(56 * (s / 255) ** 0.75)
+        out = sprite(out, rgb, disc, lambda q: C, t, n=1)
+        return out, y
+
+    frame0 = None
+
+    def frame_at(i):
+        nonlocal frame0
+        t = i / FPS
+        out, y = scene(t)
+        if t > T_END - 0.45:                                        # loop: melt into frame 0
+            if frame0 is None:
+                frame0 = scene(0.0)[0]
+            x = float(SM((t - T_END + 0.45) / 0.42))
+            out = out * (1 - x) + frame0 * x
+        a_hook = max(1 - float(SM((t - 2.5) / 0.25)), float(SM((t - T_END + 0.45) / 0.35)))
+        V.composite(out, hook, a_hook, 190)
+        V.composite(out, t_v, band(t, 2.8, T_VEN + 0.1), 165)
+        V.composite(out, t_j, band(t, T_VEN + 0.3, T_JUP + 0.15), 190)
+        V.composite(out, t_s, band(t, T_JUP + 0.3, T_SAT - 0.05), 190)
+        a_rev = band(t, T_SAT, T_DIVE + 0.25)
+        V.composite(out, rev, a_rev, 150)
+        V.composite(out, credit, a_rev, 1800)
+        yr = (START + dt.timedelta(days=int(y * YEAR))).year if t < T_DIVE + 0.4 else START.year
+        a_yr = max(1 - float(SM((t - T_DIVE) / 0.25)), float(SM((t - T_END + 0.45) / 0.35))) * 0.75
+        lab = label(str(yr)) * a_yr
+        reg = out[1660:1730, 420:660]
+        reg[:] = reg * (1 - lab) + lab
+        return (np.clip(out, 0, 1) * 255).astype(np.uint8)
+
+    key_t = [0.0, 1.2, 2.6, 4.2, 6.0, T_VEN - 0.1, T_VEN + 0.9, T_JUP - 0.1, T_JUP + 1.0, T_SAT + 0.7, T_END - 0.04]
+
+    def sheet(frames, name):
+        ims = [cv2.resize(f, (240, 427), interpolation=cv2.INTER_AREA) for f in frames]
+        cv2.imwrite(str(HERE / name), cv2.cvtColor(np.concatenate(ims, 1), cv2.COLOR_RGB2BGR))
+
+    if "--stills" in sys.argv:
+        sheet([frame_at(int(k * FPS)) for k in key_t], "preview_stills.png")
+        for k, nm in ((0.0, "a"), (T_VEN - 0.4, "b"), (T_SAT + 0.7, "c")):
+            cv2.imwrite(str(HERE / f"preview_{nm}.png"), cv2.cvtColor(frame_at(int(k * FPS)), cv2.COLOR_RGB2BGR))
+        print(f"stills in {time.time() - t0w:.0f}s")
+        return
+
+    # ------------------------------------------------------------------ audio
+    # marimba: the pen's distance from Earth is the pitch (closer = higher), one planet at a time
+    ns = int(T_END * SR)
+    events = []
+    for name, ta, tb, rate in (("venus", 0.0, T_VEN, 14), ("jupiter", T_VEN + 0.2, T_JUP, 16), ("saturn", T_JUP + 0.1, T_SAT, 24)):
+        r = np.hypot(*paths[name][1].T)
+        for t in np.arange(ta, tb, 1 / rate):
+            p = seen_from_earth(PLANETS[name][0], year_at(t))
+            L = 0.27 + 1.46 * (np.hypot(*p) - r.min()) / (r.max() - r.min())
+            events.append((t, float(L), float(np.clip(p[0] / r.max(), -1, 1)), rate))
+    grid = np.linspace(0, T_SAT, 4001)
+    g_y = np.array([year_at(t) for t in grid])
+    bells = [(float(np.interp(y, g_y, grid)), 0.0) for y in loops["venus"] if y > g_y[0]]
+    bells += [(T_JUP, -0.3), (T_SAT, 0.3)]
+    mix = V.synth_lines(events, bells, (T_VEN - 0.2, T_VEN + 0.9), ns)
+    mix += V.synth_lines([], [], (T_JUP - 0.1, T_JUP + 1.0), ns)
+    mix += V.synth_lines([], [], (T_DIVE, T_END - 0.4), ns)
+    rng = np.random.default_rng(1)
+    for j, m in enumerate((62, 69, 74, 78, 81)):                   # the chord when Saturn closes
+        sig = V.mallet(note(m), 1.8, rng)
+        i0 = int((T_SAT + 0.06 * j) * SR)
+        sig = sig[: ns - i0]
+        mix[i0:i0 + len(sig)] += sig[:, None] * 0.11
+    mix += synth_pad(ns, T_SAT, T_END)
+    wav = HERE / ("preview.wav" if PREVIEW else "earth_stands_still_audio.wav")
+    write_wav(wav, mix)
+
+    # ------------------------------------------------------------------ video
+    silent = HERE / ("preview_silent.mp4" if PREVIEW else "earth_stands_still_reel_silent.mp4")
+    vf = ["-vf", "scale=540:960"] if PREVIEW else []
+    cmd = [FFMPEG, "-y", "-loglevel", "error",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           *vf, "-c:v", "libx264", "-crf", "23" if PREVIEW else "17", "-preset", "medium",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(silent)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    keys, thumbs = {int(k * FPS) for k in key_t}, []
+    for i in range(int(round(T_END * FPS))):
+        fr = frame_at(i)
+        proc.stdin.write(fr.tobytes())
+        if i in keys:
+            thumbs.append(fr)
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise SystemExit("ffmpeg failed")
+    if PREVIEW:
+        sheet(thumbs, "preview_sheet.png")
+    final = HERE / ("preview.mp4" if PREVIEW else "earth_stands_still_reel.mp4")
+    subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", str(silent), "-i", str(wav),
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    "-movflags", "+faststart", str(final)], check=True)
+    print(f"wrote {final.name} ({T_END:.1f}s) in {time.time() - t0w:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
