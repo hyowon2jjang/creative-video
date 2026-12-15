@@ -17,6 +17,7 @@ preview.wav
 12_earths_in_sun/preview_*.png
 13_planets_fit/preview_*.png
 14_earth_stands_still/preview_*.png
+15_moon_path/preview_*.png
 
 __pycache__/
 *.pyc
