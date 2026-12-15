@@ -1,5 +1,5 @@
 """
-15 · What if Earth sped up? (series "What if…?", Day 1)
+15 · What if Earth sped up?
 
 Seen from a still Earth, the Moon goes round in circles. Then Earth is sped up from 0 to its real
 30 km/s along its real orbit: the circles stretch into loops, the loops vanish (once Earth is
@@ -30,7 +30,7 @@ import venus as V  # noqa: E402  sprites, text, synth
 from moon_mosaic import SR, note, synth_pad, write_wav  # noqa: E402
 
 PREVIEW = "--preview" in sys.argv
-DAY = 1                                       # series tag in the corner: "What if…?" Day N
+DAY = None                                    # series tag "What if…?  Day N" in the corner; off for now
 FFMPEG = V.FFMPEG
 W, H, FPS = 1080, 1920, 30
 SM = V.smoothstep
@@ -201,7 +201,7 @@ def main():
     def band(t, a, b, d=0.25):
         return float(SM((t - a) / d)) * (1 - float(SM((t - b + d) / d)))
 
-    clear_top = (0.15 + 0.85 * SM((np.arange(H) - 470) / 120))[:, None, None].astype(np.float32)
+    clear_top = (0.15 + 0.85 * SM((np.arange(H) - 400) / 120))[:, None, None].astype(np.float32)
 
     def scene(t):
         cam = camera(t)
@@ -248,11 +248,12 @@ def main():
             x = float(SM((t - T_END + 0.45) / 0.42))
             out = out * (1 - x) + frame0 * x
         a_hook = max(1 - float(SM((t - T_B + 0.1) / 0.25)), float(SM((t - T_END + 0.45) / 0.35)))
-        V.composite(out, tag, 1.0, 175)
-        V.composite(out, hook, a_hook, 250)
-        V.composite(out, t_b, band(t, T_B + 0.1, T_C + 0.1), 250)
+        if DAY:
+            V.composite(out, tag, 1.0, 175)
+        V.composite(out, hook, a_hook, 190)
+        V.composite(out, t_b, band(t, T_B + 0.1, T_C + 0.1), 190)
         a_rev = band(t, T_C + 0.3, T_DIVE + 0.3)
-        V.composite(out, rev, a_rev, 250)
+        V.composite(out, rev, a_rev, 170)
         V.composite(out, credit, a_rev, 1800)
         kv = V_E * float(np.clip(FRAC(t), 0, 1)) if t < T_DIVE + 0.4 else 0.0
         kms = f"{kv:.1f}" if 0 < kv < 2.95 else f"{kv:.0f}"

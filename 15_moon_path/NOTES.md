@@ -1,6 +1,6 @@
-# 15 · What if Earth sped up? (What if… 시리즈 Day 1)
+# 15 · What if Earth sped up?
 
-12월 14일에 만들었다. 14편("What if Earth stood still?", 조회수 2.7만)의 후속편이다. 이번 편부터 제목은 "What if…?"로 고정하고, 왼쪽 위에 "What if…?  Day N" 태그를 붙인다.
+12월 14일에 만들었다. 14편("What if Earth stood still?", 조회수 2.7만)의 후속편이다. 제목은 "What if…?" 질문으로 시작한다. 왼쪽 위 "What if…?  Day N" 태그도 넣어 봤지만, 글자와 안 어울려서 일단 뺐다(`DAY = None`).
 
 ## 아이디어
 멈춘 지구에서 보면 달은 원을 그린다. 지구 속도를 0에서 실제 속도인 30 km/s까지 올리면 달의 궤적이 이렇게 바뀐다.
