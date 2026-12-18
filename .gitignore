@@ -23,3 +23,8 @@ preview.wav
 __pycache__/
 *.pyc
 *.log
+
+# JPL ephemeris, downloaded by skyfield
+*.bsp
+17_supermoon/preview_*.png
+18_analemma/preview_*.png
