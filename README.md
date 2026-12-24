@@ -24,6 +24,7 @@ Each folder is one piece: its script, the final video, preview images, and a `NO
 | 16 | **What if Venus stood still?** | The companion to 14, with Venus pinned to the centre (real Kepler orbits, paths to scale). Earth draws a five-petal flower in 8 years, the same one Venus draws for us, turned by 180°. Mercury weaves 14 loops inside it, then the camera pulls back to Jupiter's 17 and Saturn's 47. The pitch of each marimba note comes from the planet's distance | [`16_venus_stands_still/venus_stands_still_reel.mp4`](16_venus_stands_still/venus_stands_still_reel.mp4) |
 | 17 | **Christmas Eve supermoon** | The Moon's path round Earth from Jan 2018 to Dec 2026, with the Sun held still (straight down), so every full Moon lands at the top. Distances come from the JPL DE421 ephemeris via skyfield, with the differences exaggerated. Each full Moon leaves a dot, and the 24 Dec 2026 dot (356,738 km) falls almost exactly on the Jan 2018 one. Then it is compared with the year's farthest full Moon at true relative size, and ends on a card with when and where to look | [`17_supermoon/supermoon_reel.mp4`](17_supermoon/supermoon_reel.mp4) |
 | 18 | **Analemma** | What if you photographed the Sun at noon every day for a year? This plots the Sun's position at 12:00 IST in New Delhi for each day of 2027 (JPL ephemeris, true angles, the Sun drawn at true size). The dots draw a figure 8, then Ottawa's lower 8 slides in beside it. It opens with the morning Sun climbing and a shutter click at noon | [`18_analemma/analemma_reel.mp4`](18_analemma/analemma_reel.mp4) |
+| 19 | **Star trails** | What if you left your camera open all night? Trails of 3,187 real stars (ESA Hipparcos, to magnitude 5.6, coloured by B-V) on the night of 23 Dec 2026, through a stereographic lens. New Delhi looking north gives tilted circles around Polaris, the equator looking east gives stars rising straight up, and the North Pole looking up gives perfect circles through 24 hours of polar night. A marimba note plays as each bright star crosses the meridian or rises | [`19_star_trails/star_trails_reel.mp4`](19_star_trails/star_trails_reel.mp4) |
 
 `_archive_reaction_diffusion/` is an earlier, abandoned Gray-Scott attempt kept for reference.
 `03_ascii/drafts/` holds the experiments that led to the final ASCII piece.
@@ -47,6 +48,8 @@ python 04_rain/rain.py --test     # most scripts have a quick preview / test fla
   used in **10**, are NASA images. `assets/Mercury.jpg` (MESSENGER, PIA15162), `assets/Mars.jpg`
   (Viking, PIA00407), `assets/Uranus.jpg` (Voyager 2, PIA18182) and `assets/Neptune.jpg`
   (Voyager 2, PIA01492), used in **13**, are NASA images.
+- `19_star_trails/hip_bright.tsv` is the Hipparcos main catalogue (ESA, 1997; VizieR I/239)
+  cut to stars brighter than magnitude 5.6.
 
 ## Credits
 
